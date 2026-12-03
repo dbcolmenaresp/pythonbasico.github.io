@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python · Ruta Interactiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070f; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.10); --txt:#eaf0ff; --muted:#93a0bd;
+  --cyan:#2ee6d6; --blue:#4f8cff; --mag:#c66bff; --lime:#b6f24a;
+  --amber:#ffc857; --red:#ff6b81; --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth; scroll-padding-top:80px}
+body{
+  background:var(--bg); color:var(--txt); line-height:1.65;
+  font-family:'Outfit',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(900px 600px at 10% -10%, rgba(79,140,255,.22), transparent 60%),
+    radial-gradient(800px 700px at 95% 5%, rgba(198,107,255,.18), transparent 60%),
+    radial-gradient(900px 700px at 50% 115%, rgba(46,230,214,.13), transparent 60%),
+    var(--bg);
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:-1; opacity:.5; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3{font-weight:800; letter-spacing:-.02em; line-height:1.15}
+
+/* ---------- Barra superior ---------- */
+.topbar{
+  position:fixed; top:0; left:0; right:0; height:58px; z-index:100;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:0 18px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:rgba(5,7,15,.72); border-bottom:1px solid var(--stroke);
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.01em}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:0 0 14px var(--cyan)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.xpwrap{display:flex; align-items:center; gap:10px; font-size:13px}
+.xp-ring{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(79,140,255,.18),rgba(198,107,255,.18));
+  border:1px solid var(--stroke); font-weight:600;
+}
+.xp-ring b{color:var(--cyan); font-weight:800}
+.xp-bar{width:90px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag));transition:width .5s cubic-bezier(.2,.7,.2,1);border-radius:99px}
+.progress-line{position:absolute;bottom:-1px;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--mag));box-shadow:0 0 14px rgba(46,230,214,.7);transition:width .12s linear}
+
+/* ---------- Rail lateral ---------- */
+.rail{position:fixed; right:16px; top:50%; transform:translateY(-50%); z-index:90; display:flex; flex-direction:column; gap:12px}
+.rail a{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid transparent;transition:.3s;position:relative}
+.rail a:hover{background:var(--cyan);transform:scale(1.35)}
+.rail a.active{background:linear-gradient(135deg,var(--cyan),var(--mag));box-shadow:0 0 12px var(--cyan);transform:scale(1.25)}
+.rail a::after{
+  content:attr(data-label); position:absolute; right:22px; top:50%; transform:translateY(-50%);
+  white-space:nowrap; font-size:11.5px; padding:4px 10px; border-radius:8px;
+  background:rgba(10,14,26,.95); border:1px solid var(--stroke); color:var(--muted);
+  opacity:0; pointer-events:none; transition:.25s;
+}
+.rail a:hover::after{opacity:1}
+@media(max-width:960px){.rail{display:none}}
+
+/* ---------- Estructura ---------- */
+main{max-width:1120px; margin:0 auto; padding:0 20px 120px}
+.module{padding:72px 0 8px}
+.mod-head{display:flex; gap:18px; align-items:flex-start; margin-bottom:26px}
+.mod-num{
+  flex:0 0 auto; width:54px; height:54px; border-radius:17px; display:grid; place-items:center;
+  font-weight:800; font-size:19px; color:#fff;
+  background:linear-gradient(135deg,rgba(79,140,255,.35),rgba(198,107,255,.35));
+  border:1px solid var(--stroke); box-shadow:0 12px 30px -14px rgba(120,120,255,.9);
+}
+.mod-head h2{font-size:clamp(22px,3.2vw,32px)}
+.mod-sub{color:var(--muted); font-size:15px; margin-top:2px}
+
+/* ---------- Tarjetas ---------- */
+.card{
+  background:var(--panel); border:1px solid var(--stroke); border-radius:var(--r);
+  padding:24px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s, background .35s;
+}
+.card:hover{border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.06)}
+.card h3{font-size:17px; margin-bottom:12px; display:flex; align-items:center; gap:8px}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.lead{font-size:15.5px; margin-bottom:14px}
+.muted{color:var(--muted); font-size:14px}
+b{color:#fff}
+
+/* ---------- Código ---------- */
+pre.code{
+  background:#070b16; border:1px solid var(--stroke); border-radius:16px;
+  padding:16px 18px; overflow-x:auto; font-size:13.5px; line-height:1.75;
+  color:#d6e0f5; margin:12px 0;
+}
+pre.code::-webkit-scrollbar{height:6px}
+pre.code::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+.c-kw{color:#c66bff} .c-str{color:#b6f24a} .c-num{color:#ffc857}
+.c-com{color:#556388; font-style:italic} .c-fn{color:#2ee6d6}
+p code, li code, td code{
+  background:rgba(255,255,255,.07); padding:2px 7px; border-radius:7px;
+  font-size:13px; color:var(--cyan); border:1px solid rgba(255,255,255,.06);
+}
+
+/* ---------- Botones ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:14px;
+  font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--stroke);
+  background:var(--panel2); color:var(--txt); transition:.25s;
+}
+.btn:hover{transform:translateY(-2px); background:rgba(255,255,255,.14)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--mag)); border:none; color:#fff;
+  box-shadow:0 14px 34px -14px rgba(140,110,255,.95);
+}
+.btn-primary:hover{box-shadow:0 18px 42px -12px rgba(140,110,255,1)}
+.btn-mini{
+  padding:5px 12px; font-size:12px; border-radius:9px; background:rgba(255,255,255,.07);
+  border:1px solid var(--stroke); color:var(--muted); cursor:pointer; font-family:inherit;
+  transition:.2s;
+}
+.btn-mini:hover{color:#fff; background:rgba(255,255,255,.14)}
+.btn-mini.on{color:#fff; background:linear-gradient(135deg,rgba(79,140,255,.5),rgba(198,107,255,.5))}
+
+/* ---------- Hero ---------- */
+.hero{padding:130px 0 40px; text-align:center; position:relative}
+.hero .badge{
+  display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:99px;
+  background:rgba(46,230,214,.09); border:1px solid rgba(46,230,214,.3);
+  color:var(--cyan); font-size:12.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+  margin-bottom:24px;
+}
+.hero .badge span.pulse{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(46,230,214,.6)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(46,230,214,0)}}
+.hero h1{
+  font-size:clamp(38px,7vw,74px); line-height:1.02; margin-bottom:20px;
+  background:linear-gradient(120deg,#fff 15%,var(--cyan) 45%,var(--mag) 75%,#fff 100%);
+  background-size:220% auto; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; animation:shine 9s linear infinite;
+}
+@keyframes shine{to{background-position:220% center}}
+.hero p.sub{max-width:620px; margin:0 auto 30px; color:var(--muted); font-size:17px}
+.hero-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:52px}
+.stats{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.stat{padding:12px 22px; border-radius:14px; background:var(--panel); border:1px solid var(--stroke); font-size:13px; color:var(--muted)}
+.stat b{display:block; font-size:20px; color:#fff; font-weight:800}
+
+/* Terminal */
+.terminal{
+  max-width:600px; margin:0 auto; border-radius:18px; overflow:hidden;
+  border:1px solid var(--stroke); background:#070b16;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9), 0 0 60px -20px rgba(79,140,255,.35);
+  text-align:left;
+}
+.term-bar{display:flex; align-items:center; gap:7px; padding:11px 15px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--stroke)}
+.term-bar i{width:11px;height:11px;border-radius:50%;display:block}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px; font-size:11.5px; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.term-body{padding:20px 20px 24px; font-family:'JetBrains Mono',monospace; font-size:14px; min-height:130px; line-height:1.9}
+.term-body .pr{color:var(--cyan)} .term-body .out{color:var(--lime)}
+.cursor{display:inline-block; width:9px; height:17px; background:var(--cyan); vertical-align:-3px; animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- Quiz ---------- */
+.quiz{margin-top:6px}
+.quiz .q{font-size:15.5px; margin-bottom:14px; font-weight:600}
+.opt{
+  display:block; width:100%; text-align:left; padding:13px 16px; border-radius:13px;
+  background:var(--panel); border:1px solid var(--stroke); color:var(--txt);
+  cursor:pointer; font-family:inherit; font-size:14.5px; margin-bottom:9px;
+  transition:.22s cubic-bezier(.2,.7,.2,1);
+}
+.opt:hover{background:var(--panel2); transform:translateX(5px); border-color:rgba(255,255,255,.22)}
+.opt.ok{border-color:var(--lime); background:rgba(182,242,74,.13); box-shadow:0 0 0 1px rgba(182,242,74,.45)}
+.opt.no{border-color:var(--red); background:rgba(255,107,129,.1); opacity:.85}
+.opt:disabled{cursor:default; transform:none}
+.fb{
+  margin-top:12px; padding:0 16px; border-radius:13px; font-size:14px;
+  max-height:0; overflow:hidden; opacity:0; transition:.4s cubic-bezier(.2,.7,.2,1);
+  border:1px solid transparent;
+}
+.fb.show{max-height:220px; opacity:1; padding:13px 16px}
+.fb.good{background:rgba(182,242,74,.1); border-color:rgba(182,242,74,.32); color:#dcffa0}
+.fb.bad{background:rgba(255,200,87,.09); border-color:rgba(255,200,87,.32); color:#ffe1a3}
+.retry{margin-top:9px; background:none; border:none; color:var(--muted); font-size:12.5px; cursor:pointer; text-decoration:underline; font-family:inherit; padding:0}
+.retry:hover{color:var(--cyan)}
+
+/* ---------- Flip cards ---------- */
+.flip{perspective:1100px; height:170px; cursor:pointer}
+.flip-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:17px; padding:18px; border:1px solid var(--stroke); background:var(--panel);
+  display:flex; flex-direction:column; justify-content:center; gap:5px;
+}
+.flip-face .tipo{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:17px}
+.flip-face .hint{font-size:11.5px; color:var(--muted); margin-top:6px; letter-spacing:.05em; text-transform:uppercase}
+.flip-back{
+  transform:rotateY(180deg); font-size:13.5px; color:#cfd9ee;
+  background:linear-gradient(135deg,rgba(79,140,255,.16),rgba(198,107,255,.16));
+}
+.flip-back code{font-size:12px}
+
+/* ---------- Demos ---------- */
+.demo{background:rgba(0,0,0,.24); border:1px solid var(--stroke); border-radius:16px; padding:18px; margin-top:14px}
+.demo label{font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; flex:1; min-width:140px; height:5px; border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--mag)); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:19px; height:19px; border-radius:50%; background:#fff;
+  box-shadow:0 0 14px rgba(46,230,214,.9); cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border:none;border-radius:50%;background:#fff;cursor:pointer}
+.demo-out{
+  margin-top:14px; padding:12px 16px; border-radius:12px; font-family:'JetBrains Mono',monospace;
+  font-size:14px; background:rgba(46,230,214,.08); border:1px solid rgba(46,230,214,.28); color:#a8fff5;
+}
+.demo-out.frio{background:rgba(79,140,255,.1); border-color:rgba(79,140,255,.32); color:#b9d4ff}
+.demo-out.calor{background:rgba(255,107,129,.1); border-color:rgba(255,107,129,.32); color:#ffc2cb}
+
+/* Variables demo */
+.var-demo{display:flex; flex-direction:column; gap:18px; align-items:center; margin-top:8px}
+.var-inputs{display:flex; gap:10px; width:100%}
+.var-inputs input{
+  flex:1; min-width:0; padding:10px 14px; border-radius:11px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13.5px; outline:none;
+  transition:.25s;
+}
+.var-inputs input:focus{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(46,230,214,.14)}
+.var-box{
+  position:relative; min-width:170px; padding:26px 20px 18px; border-radius:14px; text-align:center;
+  background:linear-gradient(135deg,rgba(79,140,255,.12),rgba(198,107,255,.12));
+  border:1px solid var(--stroke);
+}
+.var-tag{
+  position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+  padding:4px 14px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:700;
+  background:linear-gradient(135deg,var(--blue),var(--mag)); color:#fff; white-space:nowrap;
+  box-shadow:0 8px 20px -8px rgba(140,110,255,.9);
+}
+.var-val{font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:var(--lime); word-break:break-all}
+
+/* Loop viz */
+.loop-viz{display:flex; gap:9px; flex-wrap:wrap; margin-top:14px; align-items:center}
+.chip{
+  padding:8px 15px; border-radius:11px; font-family:'JetBrains Mono',monospace; font-size:13.5px;
+  background:rgba(255,255,255,.07); border:1px solid var(--stroke); transition:.3s;
+}
+.chip.act{background:linear-gradient(135deg,var(--blue),var(--mag)); border-color:transparent; box-shadow:0 0 20px rgba(140,110,255,.7); transform:scale(1.06)}
+.chip.sum{background:rgba(182,242,74,.15); border-color:rgba(182,242,74,.4); color:#d8ff9a}
+
+/* Playground */
+.pg{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+@media(max-width:860px){.pg{grid-template-columns:1fr}}
+.pg-panel{border:1px solid var(--stroke); border-radius:16px; overflow:hidden; background:#070b16}
+.pg-bar{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--stroke); font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.pg textarea{
+  width:100%; min-height:230px; padding:16px; background:transparent; border:none; outline:none;
+  color:#d6e0f5; font-family:'JetBrains Mono',monospace; font-size:13.5px; line-height:1.75; resize:vertical;
+}
+.pg-out{
+  min-height:230px; padding:16px; font-family:'JetBrains Mono',monospace; font-size:13.5px;
+  line-height:1.75; color:var(--lime); white-space:pre-wrap; word-break:break-word;
+}
+.pg-out .err{color:var(--red)}
+.pg-actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+.pg-actions input{
+  flex:1; min-width:170px; padding:11px 15px; border-radius:12px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none;
+}
+.pg-actions input:focus{border-color:var(--mag); box-shadow:0 0 0 3px rgba(198,107,255,.14)}
+.presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+
+/* Reto final */
+.reto-top{display:flex; align-items:center; gap:14px; margin-bottom:20px; font-size:12.5px; color:var(--muted)}
+.reto-bar{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden}
+.reto-bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--cyan),var(--mag)); transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.conf{display:flex; gap:9px; flex-wrap:wrap; margin:4px 0 16px}
+.conf button{
+  padding:9px 16px; border-radius:11px; border:1px solid var(--stroke); background:var(--panel);
+  color:var(--muted); font-family:inherit; font-size:13.5px; cursor:pointer; transition:.2s;
+}
+.conf button:hover{background:var(--panel2); color:#fff}
+.conf button.sel{background:linear-gradient(135deg,var(--blue),var(--mag)); color:#fff; border-color:transparent; box-shadow:0 8px 24px -10px rgba(140,110,255,.9)}
+.reto-q{font-size:16px; font-weight:600; margin-bottom:16px; line-height:1.65}
+.reto-q code{font-size:13.5px; display:inline-block; margin:2px 0}
+.resultado{text-align:center; padding:20px 0}
+.resultado .big{font-size:56px; font-weight:800; background:linear-gradient(135deg,var(--cyan),var(--mag)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.1}
+
+/* Notas */
+.note-wrap{margin-top:14px}
+.note-wrap textarea{
+  width:100%; min-height:88px; padding:14px; border-radius:13px; resize:vertical;
+  background:rgba(0,0,0,.32); border:1px solid var(--stroke); color:var(--txt);
+  font-family:inherit; font-size:14px; line-height:1.6; outline:none; transition:.25s;
+}
+.note-wrap textarea:focus{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(46,230,214,.12)}
+.saved{font-size:11.5px; color:var(--lime); margin-left:8px; letter-spacing:.04em}
+
+/* Toast */
+#toast{
+  position:fixed; bottom:26px; left:50%; transform:translate(-50%,90px); z-index:200;
+  padding:13px 24px; border-radius:14px; font-weight:600; font-size:14px;
+  background:linear-gradient(135deg,var(--blue),var(--mag)); color:#fff;
+  box-shadow:0 20px 50px -18px rgba(140,110,255,1); opacity:0;
+  transition:.45s cubic-bezier(.2,.9,.3,1.2); pointer-events:none; white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0); opacity:1}
+
+/* Reveal */
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+
+footer{text-align:center; padding:70px 20px 40px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--stroke); margin-top:60px}
+footer b{color:var(--cyan)}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  .reveal{opacity:1; transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= BARRA ================= -->
+<div class="topbar">
+  <div class="brand">
+    <span class="dot"></span> Python <small>· ruta interactiva</small>
+  </div>
+  <div class="xpwrap">
+    <div class="xp-bar"><i id="xp-fill"></i></div>
+    <div class="xp-ring">Nv. <b id="lvl-val">1</b> · <b id="xp-val">0</b> XP</div>
+  </div>
+  <div class="progress-line" id="progress-line"></div>
+</div>
+
+<!-- ================= RAIL ================= -->
+<nav class="rail" id="rail">
+  <a href="#inicio" data-label="Inicio"></a>
+  <a href="#m1" data-label="Variables"></a>
+  <a href="#m2" data-label="Tipos de datos"></a>
+  <a href="#m3" data-label="Operadores"></a>
+  <a href="#m4" data-label="Decisiones"></a>
+  <a href="#m5" data-label="Bucles"></a>
+  <a href="#m6" data-label="Funciones"></a>
+  <a href="#m7" data-label="Colecciones"></a>
+  <a href="#m8" data-label="Laboratorio"></a>
+  <a href="#m9" data-label="Reto final"></a>
+</nav>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="inicio">
+  <div class="badge"><span class="pulse"></span> Ruta guiada · de cero a tu primer programa</div>
+  <h1>Piensa como<br>una máquina</h1>
+  <p class="sub">Cada concepto lo vas a <b>ver</b>, <b>tocar</b> y <b>explicar</b> con tus palabras. Nada de leer y memorizar: aquí se aprende haciendo.</p>
+  <div class="hero-actions">
+    <a href="#m1" class="btn btn-primary">Empezar la ruta →</a>
+    <a href="#m8" class="btn">Ir al laboratorio</a>
+  </div>
+  <div class="terminal">
+    <div class="term-bar"><i></i><i></i><i></i><span>~/python — terminal</span></div>
+    <div class="term-body" id="term"></div>
+  </div>
+  <div class="stats" style="margin-top:46px">
+    <div class="stat"><b>9</b>módulos</div>
+    <div class="stat"><b>12</b>retos</div>
+    <div class="stat"><b>1</b>simulador</div>
+    <div class="stat"><b>100%</b>interactivo</div>
+  </div>
+</section>
+
+<!-- ================= M1 · VARIABLES ================= -->
+<section class="module" id="m1">
+  <div class="mod-head reveal">
+    <div class="mod-num">01</div>
+    <div>
+      <h2>Variables: cajas con etiqueta</h2>
+      <p class="mod-sub">El ladrillo con el que se construye todo lo demás.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Imagina una caja. Le pegas una etiqueta que dice <code>edad</code> y dentro guardas el número <code>25</code>. Eso es una variable: <b>un nombre que apunta a un valor</b>.</p>
+      <pre class="code">edad = 25
+nombre = "Ana"
+edad = edad + 1   # la caja ahora guarda 26</pre>
+      <p class="muted">El signo <code>=</code> no significa «igual a». Significa <b>«guarda esto»</b>. Se lee de derecha a izquierda: primero calcula, luego guarda.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🧪 Experimenta</h3>
+      <p class="muted" style="margin-bottom:14px">Escribe un nombre y un valor. Observa cómo la etiqueta se pega a la caja.</p>
+      <div class="var-demo">
+        <div class="var-inputs">
+          <input id="vname" value="edad" maxlength="14" aria-label="Nombre de la variable">
+          <input id="vval" value="25" maxlength="14" aria-label="Valor">
+        </div>
+        <div class="var-box">
+          <span class="var-tag" id="vtag">edad</span>
+          <div class="var-val" id="vbox">25</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="10"
+           data-ok="Exacto. Primero se calcula 5 + 2 = 7, y ese resultado se guarda de nuevo en x."
+           data-no="Cuidado: la línea se evalúa de derecha a izquierda. Primero se calcula x + 2 usando el valor viejo de x.">
+        <p class="q">¿Cuál es el valor final de <code>x</code>?</p>
+        <pre class="code">x = 5
+x = x + 2</pre>
+        <button class="opt">5</button>
+        <button class="opt">7</button>
+        <button class="opt">12</button>
+        <button class="opt">Error</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>✍️ Explícalo a tu manera</h3>
+      <p class="muted">Sin mirar arriba: ¿qué hace exactamente la línea <code>x = x + 2</code>? Escribirlo con tus palabras es lo que convierte la información en conocimiento.</p>
+      <div class="note-wrap">
+        <textarea data-save="m1" placeholder="Yo creo que la línea x = x + 2 hace..."></textarea>
+        <div class="muted" style="font-size:12px;margin-top:6px">Se guarda automáticamente en tu navegador.<span class="saved"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M2 · TIPOS ================= -->
+<section class="module" id="m2">
+  <div class="mod-head reveal">
+    <div class="mod-num">02</div>
+    <div>
+      <h2>Tipos de datos</h2>
+      <p class="mod-sub">No todas las cajas guardan lo mismo. Toca cada tarjeta para ver el reverso.</p>
+    </div>
+  </div>
+  <div class="grid-3 reveal">
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--amber)">int</div><div class="muted">Números enteros</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Para contar: <code>42</code>, <code>-7</code>, <code>0</code>.<br><br>Sin decimales. Se usa para edades, cantidades, índices.</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--cyan)">float</div><div class="muted">Números decimales</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Para medir: <code>3.14</code>, <code>-0.5</code>, <code>99.9</code>.<br><br>Ojo: <code>3.0</code> también es float, aunque parezca entero.</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--lime)">str</div><div class="muted">Texto</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Todo lo que va entre comillas: <code>"Ana"</code>, <code>'123'</code>, <code>""</code>.<br><br><code>"123"</code> es texto, ¡no un número!</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--mag)">bool</div><div class="muted">Verdadero / falso</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Solo dos valores: <code>True</code> y <code>False</code>.<br><br>Es el tipo que responden las preguntas y comparaciones.</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--blue)">list</div><div class="muted">Lista ordenada</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back"><code>[10, 20, 30]</code><br><br>Varios valores en orden, accesibles por posición empezando en 0.</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:#ff9bb0">dict</div><div class="muted">Pares clave → valor</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back"><code>{"nombre": "Ana", "edad": 25}</code><br><br>Como una agenda: buscas por la clave, no por la posición.</div>
+    </div></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="2" data-xp="10"
+           data-ok="Correcto. Las comillas lo convierten en texto, aunque por dentro parezcan dígitos."
+           data-no="Revisa: lo que está entre comillas siempre es texto, sin importar lo que contenga.">
+        <p class="q">¿Qué tipo tiene el valor <code>"42"</code>?</p>
+        <button class="opt">int</button>
+        <button class="opt">float</button>
+        <button class="opt">str</button>
+        <button class="opt">bool</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>💡 La trampa clásica</h3>
+      <pre class="code">"5" + "3"   # → "53"   (pega texto)
+ 5  +  3    # → 8      (suma números)</pre>
+      <p class="muted">Un mismo símbolo hace cosas distintas según el tipo. Los tipos no son un detalle: cambian el resultado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M3 · OPERADORES ================= -->
+<section class="module" id="m3">
+  <div class="mod-head reveal">
+    <div class="mod-num">03</div>
+    <div>
+      <h2>Operadores</h2>
+      <p class="mod-sub">Las herramientas que transforman valores.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>📐 Los esenciales</h3>
+      <pre class="code">+   -   *   /      # lo básico
+//  %   **          # suelo, resto, potencia
+==  !=  >   <       # comparar (devuelven bool)</pre>
+      <p class="muted" style="margin-top:10px"><code>//</code> divide y <b>descarta los decimales</b>. <code>%</code> te da <b>lo que sobra</b>. <code>**</code> es potencia, no multiplicación.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🎛️ Muévelo y mira</h3>
+      <div class="demo">
+        <label>a = <b id="op-a" style="color:var(--cyan)">7</b>
+          <input type="range" id="op-ra" min="1" max="20" value="7">
+        </label>
+        <label style="margin-top:12px">b = <b id="op-b" style="color:var(--mag)">2</b>
+          <input type="range" id="op-rb" min="1" max="20" value="2">
+        </label>
+        <div class="demo-out" id="op-out" style="white-space:pre-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="10"
+           data-ok="¡Sí! 7 // 2 = 3, porque se descarta el 0.5 que sobra."
+           data-no="// no redondea: corta la parte decimal. 7 / 2 sería 3.5, pero // se queda con 3.">
+        <p class="q">¿Cuánto vale <code>7 // 2</code>?</p>
+        <button class="opt">3.5</button>
+        <button class="opt">3</button>
+        <button class="opt">4</button>
+        <button class="opt">1</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>🎯 Otra más</h3>
+      <div class="quiz" data-answer="3" data-xp="10"
+           data-ok="Correcto: 7 = 2·3 + 1, así que el resto es 1."
+           data-no="El operador % devuelve el resto de la división. 7 dividido entre 2 da 3 y sobra 1.">
+        <p class="q">¿Cuánto vale <code>7 % 2</code>?</p>
+        <button class="opt">3</button>
+        <button class="opt">3.5</button>
+        <button class="opt">0</button>
+        <button class="opt">1</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M4 · DECISIONES ================= -->
+<section class="module" id="m4">
+  <div class="mod-head reveal">
+    <div class="mod-num">04</div>
+    <div>
+      <h2>Decisiones: if / elif / else</h2>
+      <p class="mod-sub">Un programa que no decide es solo una calculadora.</p>
+    </div>
+  </div>
+  <div class="card reveal">
+    <p class="lead">Python evalúa las condiciones <b>en orden</b> y ejecuta <b>solo el primer bloque</b> que sea verdadero. Si ninguno lo es, entra el <code>else</code>.</p>
+    <pre class="code">if temperatura &gt; 30:
+    print("Hace calor")
+elif temperatura &gt; 18:
+    print("Agradable")
+else:
+    print("Frío")</pre>
+    <p class="muted">La <b>indentación</b> (los 4 espacios) no es decoración: es lo que le dice a Python qué líneas pertenecen a cada bloque.</p>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎚️ Cambia la temperatura y observa qué rama se ejecuta</h3>
+    <div class="demo">
+      <label>Temperatura: <b id="temp-v" style="color:var(--cyan);font-size:16px">22</b> °C
+        <input type="range" id="temp" min="-10" max="45" value="22">
+      </label>
+      <div class="demo-out" id="temp-out"></div>
+      <div class="muted" style="margin-top:10px;font-size:13px" id="temp-why"></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="2" data-xp="15"
+           data-ok="Exacto: 15 no es mayor que 18, así que cae en el else."
+           data-no="Repasa el orden: se comprueba > 30 (falso), luego > 18 (falso con 15), y por descarte entra el else.">
+        <p class="q">Con <code>temperatura = 15</code>, ¿qué se imprime?</p>
+        <button class="opt">Hace calor</button>
+        <button class="opt">Agradable</button>
+        <button class="opt">Frío</button>
+        <button class="opt">Nada</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>✍️ Predice antes de probar</h3>
+      <p class="muted">Con <code>temperatura = 30</code>, ¿qué rama se ejecuta? Escríbelo y explica por qué.</p>
+      <div class="note-wrap">
+        <textarea data-save="m4" placeholder="Con 30 se ejecuta... porque..."></textarea>
+        <div class="muted" style="font-size:12px;margin-top:6px">Se guarda automáticamente.<span class="saved"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M5 · BUCLES ================= -->
+<section class="module" id="m5">
+  <div class="mod-head reveal">
+    <div class="mod-num">05</div>
+    <div>
+      <h2>Bucles: repetir sin copiar</h2>
+      <p class="mod-sub">La verdadera superpotencia de un programa.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🔁 for — repetir sobre una secuencia</h3>
+      <pre class="code">total = 0
+for i in range(1, 6):
+    total = total + i
+
+print(total)</pre>
+      <p class="muted" style="margin-top:10px"><code>range(1, 6)</code> produce <code>1, 2, 3, 4, 5</code>. El 6 <b>no</b> se incluye: el límite siempre queda fuera.</p>
+    </div>
+    <div class="card reveal">
+      <h3>⏭️ Avanza paso a paso</h3>
+      <div class="demo">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-mini" id="loop-step">▶ Siguiente paso</button>
+          <button class="btn-mini" id="loop-reset">↺ Reiniciar</button>
+        </div>
+        <div class="loop-viz" id="loop-viz"></div>
+        <div class="demo-out" id="loop-out" style="margin-top:14px">total = 0 · i = —</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>♾️ while — repetir mientras se cumpla algo</h3>
+    <pre class="code">contador = 3
+while contador &gt; 0:
+    print(contador)
+    contador = contador - 1
+print("¡Despegue!")</pre>
+    <p class="muted" style="margin-top:8px">⚠️ Si olvidas modificar la condición dentro del bucle, se repite para siempre. Es el error más común al empezar.</p>
+    <div class="quiz" data-answer="1" data-xp="15" style="margin-top:18px"
+         data-ok="Correcto: range(3) genera 0, 1 y 2. Son tres vueltas."
+         data-no="range(3) empieza en 0 y se detiene antes del 3: produce 0, 1, 2.">
+      <p class="q">¿Cuántas veces se ejecuta el cuerpo de <code>for i in range(3):</code>?</p>
+      <button class="opt">2</button>
+      <button class="opt">3</button>
+      <button class="opt">4</button>
+      <button class="opt">Infinitas</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M6 · FUNCIONES ================= -->
+<section class="module" id="m6">
+  <div class="mod-head reveal">
+    <div class="mod-num">06</div>
+    <div>
+      <h2>Funciones: máquinas reutilizables</h2>
+      <p class="mod-sub">Empaqueta una idea, ponle nombre y úsala mil veces.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Una función es una <b>máquina</b>: recibe algo por la entrada, hace su trabajo y devuelve un resultado. La defines una vez, la usas siempre.</p>
+      <pre class="code">def doble(x):
+    return x * 2
+
+resultado = doble(7)
+print(resultado)   # 14</pre>
+      <p class="muted"><code>def</code> = «voy a definir». <code>return</code> = «aquí está el resultado, y termino».</p>
+    </div>
+    <div class="card reveal">
+      <h3>⚙️ Mete un valor y mira la máquina</h3>
+      <div class="demo">
+        <label>Entrada x = <b id="fn-v" style="color:var(--cyan)">7</b>
+          <input type="range" id="fn-in" min="-10" max="20" value="7">
+        </label>
+        <div class="demo-out" style="margin-top:16px">
+          doble(<span id="fn-a">7</span>) → <b id="fn-out" style="color:var(--lime);font-size:18px">14</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="15"
+           data-ok="¡Bien! return entrega el valor y termina la función en ese instante."
+           data-no="print muestra algo en pantalla, pero no entrega nada. return es lo que devuelve el resultado a quien llamó a la función.">
+        <p class="q">¿Qué hace <code>return</code> dentro de una función?</p>
+        <button class="opt">Imprime el valor en pantalla</button>
+        <button class="opt">Termina la función y entrega un valor</button>
+        <button class="opt">Crea una variable nueva</button>
+        <button class="opt">Repite el código anterior</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>🪞 print vs. return</h3>
+      <pre class="code">def a(x):
+    print(x * 2)     # muestra, no devuelve
+
+def b(x):
+    return x * 2     # devuelve, no muestra
+
+a(5)          # → 10 en pantalla
+b(5)          # → nada en pantalla
+print(b(5))   # → 10 en pantalla</pre>
+      <p class="muted" style="margin-top:8px">Si puedes guardar el resultado en una variable, la función lo devolvió. Si no, solo lo mostró.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M7 · COLECCIONES ================= -->
+<section class="module" id="m7">
+  <div class="mod-head reveal">
+    <div class="mod-num">07</div>
+    <div>
+      <h2>Listas y diccionarios</h2>
+      <p class="mod-sub">Cuando un solo valor no alcanza.</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>📋 Lista — orden importa</h3>
+      <pre class="code">frutas = ["manzana", "pera"]
+frutas.append("kiwi")   # añade al final
+frutas.pop()            # quita el último
+print(frutas[0])        # "manzana"</pre>
+      <div class="demo">
+        <div class="loop-viz" id="list-viz"></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn-mini" data-add="1">+ append("kiwi")</button>
+          <button class="btn-mini" data-pop="1">− pop()</button>
+          <button class="btn-mini" data-reset="1">↺ Reiniciar</button>
+        </div>
+        <div class="muted" style="margin-top:10px;font-size:12.5px">Los índices empiezan en 0: el primer elemento es <code>frutas[0]</code>.</div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>🗂️ Diccionario — buscas por nombre</h3>
+      <pre class="code">persona = {
+    "nombre": "Ana",
+    "edad": 25,
+    "activo": True
+}
+
+print(persona["nombre"])   # Ana</pre>
+      <p class="muted" style="margin-top:10px">En una lista preguntas <b>«¿qué hay en la posición 0?»</b>. En un diccionario preguntas <b>«¿qué hay bajo la clave nombre?»</b>.</p>
+      <div class="demo" style="margin-top:14px">
+        <div class="loop-viz">
+          <span class="chip sum">"nombre" → "Ana"</span>
+          <span class="chip">"edad" → 25</span>
+          <span class="chip">"activo" → True</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="15"
+         data-ok="Exacto: "Python" tiene 6 caracteres, y len() los cuenta."
+         data-no="Cuenta uno a uno: P-y-t-h-o-n son 6 caracteres. len() devuelve la cantidad.">
+      <p class="q">¿Qué devuelve <code>len("Python")</code>?</p>
+      <button class="opt">5</button>
+      <button class="opt">7</button>
+      <button class="opt">6</button>
+      <button class="opt">Error</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= M8 · LABORATORIO ================= -->
+<section class="module" id="m8">
+  <div class="mod-head reveal">
+    <div class="mod-num">08</div>
+    <div>
+      <h2>Laboratorio</h2>
+      <p class="mod-sub">Escribe, predice y ejecuta. El error es información, no fracaso.</p>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="presets">
+      <button class="btn-mini" data-preset='print("Hola, Python")\nnombre = "Ana"\nprint("Bienvenida,", nombre)'>Saludo</button>
+      <button class="btn-mini" data-preset='a = 10\nb = 3\nprint("suma", a + b)\nprint("división entera", a // b)\nprint("resto", a % b)\nprint("potencia", a ** b)'>Aritmética</button>
+      <button class="btn-mini" data-preset='frutas = ["manzana", "pera"]\nfrutas.append("kiwi")\nprint(frutas)\nprint(len(frutas))\nprint(frutas[0])'>Listas</button>
+      <button class="btn-mini" data-preset='def doble(x):\n    return x * 2\n\nprint(doble(7))\nprint(doble(21))'>Funciones</button>
+      <button class="btn-mini" data-preset='precio = 120\nif precio &gt; 100:\n    print("Con descuento")\nelse:\n    print("Sin descuento")'>Condicional</button>
+    </div>
+
+    <div class="pg">
+      <div class="pg-panel">
+        <div class="pg-bar"><span>main.py</span><span>simulador</span></div>
+        <textarea id="pg-code" spellcheck="false" aria-label="Editor de código">print("Hola, Python")
+edad = 25
+print("Edad:", edad)
+print("El próximo año:", edad + 1)</textarea>
+      </div>
+      <div class="pg-panel">
+        <div class="pg-bar"><span>Salida</span><span id="pg-status">listo</span></div>
+        <pre class="pg-out" id="pg-out">— Pulsa «Ejecutar» —</pre>
+      </div>
+    </div>
+
+    <div class="pg-actions">
+      <input id="pg-guess" placeholder="Antes de ejecutar: ¿qué crees que saldrá? (opcional)">
+      <button class="btn btn-primary" id="pg-run">▶ Ejecutar</button>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:12.5px">
+      Admite: variables, <code>print</code>, números, texto, listas, índices, operadores y funciones como <code>len</code>, <code>str</code>, <code>int</code>, <code>sum</code>, <code>max</code>, <code>min</code>, <code>abs</code>, <code>round</code>.
+    </p>
+  </div>
+</section>
+
+<!-- ================= M9 · RETO FINAL ================= -->
+<section class="module" id="m9">
+  <div class="mod-head reveal">
+    <div class="mod-num">09</div>
+    <div>
+      <h2>Reto final</h2>
+      <p class="mod-sub">Conceptos mezclados. Antes de responder, marca cuánta seguridad tienes.</p>
+    </div>
+  </div>
+  <div class="card reveal" id="reto-card">
+    <div class="reto-top">
+      <span id="reto-count">Pregunta 1 de 6</span>
+      <div class="reto-bar"><i id="reto-fill"></i></div>
+    </div>
+    <div id="reto-body"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Hecho para aprender haciendo · <b>Python · Ruta Interactiva</b><br>
+  <span style="font-size:12.5px">Vuelve mañana y repite el reto final: la memoria se consolida con el tiempo, no con una sola pasada.</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   0. Utilidades y estado
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('py_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('py_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const state = { xp: store.get('xp', 0), done: store.get('done', {}) };
+const save = () => { store.set('xp', state.xp); store.set('done', state.done); };
+
+function renderXP() {
+  const lvl = Math.floor(state.xp / 100) + 1;
+  $('#xp-val').textContent = state.xp;
+  $('#lvl-val').textContent = lvl;
+  $('#xp-fill').style.width = (state.xp % 100) + '%';
+}
+renderXP();
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function addXP(n, reason) {
+  state.xp += n;
+  save();
+  renderXP();
+  toast('+' + n + ' XP · ' + reason);
+}
+
+/* =========================================================
+   1. Barra de progreso + reveal + rail
+   ========================================================= */
+const line = $('#progress-line');
+function onScroll() {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  line.style.width = (pct * 100) + '%';
+  const links = $$('#rail a');
+  let best = null, bestDist = Infinity;
+  links.forEach(a => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    const d = Math.abs(el.getBoundingClientRect().top - 120);
+    if (d < bestDist) { bestDist = d; best = a; }
+  });
+  links.forEach(a => a.classList.toggle('active', a === best));
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach(el => io.observe(el));
+
+/* =========================================================
+   2. Resaltado de sintaxis
+   ========================================================= */
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function highlight(src) {
+  const code = esc(src);
+  const re = /(#.*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(def|return|if|elif|else|for|while|in|import|from|as|class|and|or|not|True|False|None|lambda|with|try|except|pass|break|continue)\b|\b(print|len|range|int|str|float|list|dict|sum|max|min|append|pop|input|abs|round|sorted|type)\b|\b(\d+(?:\.\d+)?)\b/g;
+  return code.replace(re, (m, com, str, kw, fn, num) => {
+    if (com) return '<span class="c-com">' + com + '</span>';
+    if (str) return '<span class="c-str">' + str + '</span>';
+    if (kw)  return '<span class="c-kw">' + kw + '</span>';
+    if (fn)  return '<span class="c-fn">' + fn + '</span>';
+    if (num) return '<span class="c-num">' + num + '</span>';
+    return m;
+  });
+}
+$$('pre.code').forEach(el => { el.innerHTML = highlight(el.textContent); });
+
+/* =========================================================
+   3. Terminal del hero
+   ========================================================= */
+(function typewriter() {
+  const el = $('#term');
+  const steps = [
+    { t: '>>> print("Hola, mundo")', cls: 'pr' },
+    { t: 'Hola, mundo', cls: 'out' },
+    { t: '>>> 7 // 2', cls: 'pr' },
+    { t: '3', cls: 'out' },
+    { t: '>>> ', cls: 'pr' }
+  ];
+  let i = 0;
+  function next() {
+    if (i >= steps.length) { el.innerHTML += '<span class="cursor"></span>'; return; }
+    const step = steps[i++];
+    const div = document.createElement('div');
+    div.className = step.cls;
+    el.appendChild(div);
+    let j = 0;
+    const timer = setInterval(() => {
+      div.textContent = step.t.slice(0, ++j);
+      if (j >= step.t.length) { clearInterval(timer); setTimeout(next, 320); }
+    }, 34);
+  }
+  next();
+})();
+
+/* =========================================================
+   4. Quizzes genéricos
+   ========================================================= */
+$$('.quiz').forEach((quiz, qi) => {
+  const opts = $$('.opt', quiz);
+  const fb = $('.fb', quiz);
+  const ans = +quiz.dataset.answer;
+  const key = 'quiz-' + (quiz.dataset.key || qi);
+  const xp = +(quiz.dataset.xp || 10);
+
+  opts.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      if (quiz.dataset.locked === '1') return;
+      quiz.dataset.locked = '1';
+      const ok = i === ans;
+
+      opts.forEach((b, j) => {
+        b.disabled = true;
+        if (j === ans) b.classList.add('ok');
+        else if (j === i) b.classList.add('no');
+      });
+
+      fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+      fb.innerHTML = (ok ? '✅ ' : '💡 ') + (ok ? (quiz.dataset.ok || '¡Correcto!') : (quiz.dataset.no || 'Revisa el concepto e inténtalo otra vez.'));
+
+      if (ok && !state.done[key]) {
+        state.done[key] = 1;
+        addXP(xp, 'acierto');
+        save();
+      }
+
+      const retry = document.createElement('button');
+      retry.className = 'retry';
+      retry.textContent = 'Intentar de nuevo';
+      retry.onclick = () => {
+        quiz.dataset.locked = '';
+        opts.forEach(b => { b.disabled = false; b.classList.remove('ok', 'no'); });
+        fb.className = 'fb';
+        fb.innerHTML = '';
+        retry.remove();
+      };
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(retry);
+    });
+  });
+});
+
+/* =========================================================
+   5. Flip cards
+   ========================================================= */
+$$('.flip').forEach(card => {
+  const toggle = () => card.classList.toggle('on');
+  card.addEventListener('click', toggle);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+});
+
+/* =========================================================
+   6. Demo de variables
+   ========================================================= */
+(function varDemo() {
+  const name = $('#vname'), val = $('#vval'), tag = $('#vtag'), box = $('#vbox');
+  const upd = () => {
+    tag.textContent = name.value.trim() || 'variable';
+    box.textContent = val.value.trim() || '…';
+  };
+  name.addEventListener('input', upd);
+  val.addEventListener('input', upd);
+})();
+
+/* =========================================================
+   7. Demo de operadores
+   ========================================================= */
+(function opDemo() {
+  const ra = $('#op-ra'), rb = $('#op-rb');
+  const oa = $('#op-a'), ob = $('#op-b'), out = $('#op-out');
+  function upd() {
+    const a = +ra.value, b = +rb.value;
+    oa.textContent = a; ob.textContent = b;
+    out.textContent =
+      a + ' + ' + b + ' = ' + (a + b) + '\n' +
+      a + ' - ' + b + ' = ' + (a - b) + '\n' +
+      a + ' * ' + b + ' = ' + (a * b) + '\n' +
+      a + ' / ' + b + ' = ' + (a / b).toFixed(2) + '\n' +
+      a + ' // ' + b + ' = ' + Math.floor(a / b) + '\n' +
+      a + ' % ' + b + ' = ' + (a % b) + '\n' +
+      a + ' ** ' + b + ' = ' + (a ** b);
+  }
+  ra.addEventListener('input', upd);
+  rb.addEventListener('input', upd);
+  upd();
+})();
+
+/* =========================================================
+   8. Demo de condicionales
+   ========================================================= */
+(function ifDemo() {
+  const r = $('#temp'), v = $('#temp-v'), out = $('#temp-out'), why = $('#temp-why');
+  function upd() {
+    const t = +r.value;
+    v.textContent = t;
+    out.classList.remove('calor', 'frio');
+    if (t > 30) {
+      out.textContent = '>>> Hace calor';
+      out.classList.add('calor');
+      why.textContent = 'La primera condición (t > 30) es verdadera, así que Python no evalúa las demás.';
+    } else if (t > 18) {
+      out.textContent = '>>> Agradable';
+      why.textContent = 'La primera condición falló, la segunda (t > 18) fue verdadera. Se detiene aquí.';
+    } else {
+      out.textContent = '>>> Frío';
+      out.classList.add('frio');
+      why.textContent = 'Ninguna condición se cumplió: se ejecuta el bloque else.';
+    }
+  }
+  r.addEventListener('input', upd);
+  upd();
+})();
+
+/* =========================================================
+   9. Demo de bucle
+   ========================================================= */
+(function loopDemo() {
+  const viz = $('#loop-viz'), out = $('#loop-out');
+  let step = 0;
+  const total = 5;
+
+  function render() {
+    viz.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (i < step ? ' sum' : (i === step ? ' act' : ''));
+      chip.textContent = i + 1;
+      viz.appendChild(chip);
+    }
+    let sum = 0;
+    for (let i = 0; i < step; i++) sum += (i + 1);
+    out.textContent = 'total = ' + sum + '  ·  i = ' + (step < total ? (step + 1) : '—') +
+      (step >= total ? '   ✅ bucle terminado' : '');
+  }
+  $('#loop-step').onclick = () => { if (step < total) step++; render(); };
+  $('#loop-reset').onclick = () => { step = 0; render(); };
+  render();
+})();
+
+/* =========================================================
+   10. Demo de función
+   ========================================================= */
+(function fnDemo() {
+  const r = $('#fn-in'), v = $('#fn-v'), a = $('#fn-a'), out = $('#fn-out');
+  function upd() {
+    const x = +r.value;
+    v.textContent = x;
+    a.textContent = x;
+    out.textContent = x * 2;
+  }
+  r.addEventListener('input', upd);
+  upd();
+})();
+
+/* =========================================================
+   11. Demo de lista
+   ========================================================= */
+(function listDemo() {
+  const viz = $('#list-viz');
+  let frutas = ['manzana', 'pera'];
+  function render() {
+    viz.innerHTML = '';
+    if (!frutas.length) {
+      const e = document.createElement('span');
+      e.className = 'chip';
+      e.textContent = '[ ] vacía';
+      viz.appendChild(e);
+      return;
+    }
+    frutas.forEach((f, i) => {
+      const c = document.createElement('span');
+      c.className = 'chip' + (i === 0 ? ' sum' : '');
+      c.textContent = i + ': "' + f + '"';
+      viz.appendChild(c);
+    });
+  }
+  const extra = ['kiwi', 'uva', 'mango', 'pera'];
+  let k = 0;
+  $('[data-add]').onclick = () => {
+    frutas.push(extra[k++ % extra.length]);
+    render();
+  };
+  $('[data-pop]').onclick = () => { frutas.pop(); render(); };
+  $('[data-reset]').onclick = () => { frutas = ['manzana', 'pera']; k = 0; render(); };
+  render();
+})();
+
+/* =========================================================
+   12. Mini intérprete de Python (subconjunto)
+   ========================================================= */
+const Py = (function () {
+  const PREC = { '==':1, '!=':1, '<':1, '>':1, '<=':1, '>=':1,
+                 '+':2, '-':2, '*':3, '/':3, '//':3, '%':3, '**':4 };
+
+  function tokenize(src) {
+    const t = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { i++; continue; }
+      if (c === '#') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '"' || c === "'") {
+        const q = c; let j = i + 1, s = '';
+        while (j < src.length && src[j] !== q) {
+          if (src[j] === '\\' && j + 1 < src.length) {
+            const n = src[j + 1];
+            s += n === 'n' ? '\n' : n === 't' ? '\t' : n;
+            j += 2;
+          } else { s += src[j]; j++; }
+        }
+        if (j >= src.length) throw new Error('Falta cerrar la cadena');
+        t.push({ t: 'str', v: s }); i = j + 1; continue;
+      }
+      if (/[0-9]/.test(c)) {
+        let j = i;
+        while (j < src.length && (/[0-9]/.test(src[j]) || src[j] === '_')) j++;
+        if (src[j] === '.') { j++; while (j < src.length && /[0-9]/.test(src[j])) j++; }
+        t.push({ t: 'num', v: parseFloat(src.slice(i, j).replace(/_/g, '')) });
+        i = j; continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+        t.push({ t: 'id', v: src.slice(i, j) }); i = j; continue;
+      }
+      const two = src.slice(i, i + 2);
+      if (['**', '//', '==', '!=', '<=', '>='].indexOf(two) !== -1) { t.push({ t: 'op', v: two }); i += 2; continue; }
+      if ('+-*/%()[],:<>='.indexOf(c) !== -1) { t.push({ t: 'op', v: c }); i++; continue; }
+      throw new Error('Símbolo no soportado: ' + c);
+    }
+    return t;
+  }
+
+  function parseTokens(tokens) {
+    let p = 0;
+    const peek = () => tokens[p];
+    const take = () => tokens[p++];
+    const isOp = v => peek() && peek().t === 'op' && peek().v === v;
+
+    function expr() { return binary(0); }
+
+    function binary(minP) {
+      let left = unary();
+      while (true) {
+        const tk = peek();
+        if (!tk || tk.t !== 'op') break;
+        const prec = PREC[tk.v];
+        if (prec === undefined || prec < minP) break;
+        take();
+        const right = binary(tk.v === '**' ? prec : prec + 1);
+        left = { t: 'bin', op: tk.v, l: left, r: right };
+      }
+      return left;
+    }
+
+    function unary() {
+      if (isOp('-')) { take(); return { t: 'un', a: unary() }; }
+      if (isOp('+')) { take(); return unary(); }
+      return postfix();
+    }
+
+    function postfix() {
+      let node = primary();
+      while (isOp('[')) {
+        take();
+        const idx = expr();
+        if (!isOp(']')) throw new Error('Falta ]');
+        take();
+        node = { t: 'idx', obj: node, idx };
+      }
+      return node;
+    }
+
+    function primary() {
+      const tk = take();
+      if (!tk) throw new Error('Expresión incompleta');
+      if (tk.t === 'num') return { t: 'lit', v: tk.v };
+      if (tk.t === 'str') return { t: 'lit', v: tk.v };
+      if (tk.t === 'id') {
+        if (isOp('(')) {
+          take();
+          const args = [];
+          if (!isOp(')')) {
+            args.push(expr());
+            while (isOp(',')) { take(); args.push(expr()); }
+          }
+          if (!isOp(')')) throw new Error('Falta cerrar )');
+          take();
+          return { t: 'call', name: tk.v, args: args };
+        }
+        return { t: 'var', name: tk.v };
+      }
+      if (tk.t === 'op' && tk.v === '(') {
+        const e = expr();
+        if (!isOp(')')) throw new Error('Falta )');
+        take();
+        return e;
+      }
+      if (tk.t === 'op' && tk.v === '[') {
+        const items = [];
+        if (!isOp(']')) {
+          items.push(expr());
+          while (isOp(',')) { take(); items.push(expr()); }
+        }
+        if (!isOp(']')) throw new Error('Falta ]');
+        take();
+        return { t: 'list', items: items };
+      }
+      throw new Error('Token inesperado: ' + tk.v);
+    }
+
+    const ast = expr();
+    if (p < tokens.length) throw new Error('Sobra algo: ' + tokens[p].v);
+    return ast;
+  }
+
+  function pyRepr(v) {
+    if (typeof v === 'string') return '"' + v + '"';
+    if (v === null || v === undefined) return 'None';
+    if (typeof v === 'boolean') return v ? 'True' : 'False';
+    if (Array.isArray(v)) return '[' + v.map(pyRepr).join(', ') + ']';
+    return String(v);
+  }
+  function pyStr(v) {
+    if (typeof v === 'string') return v;
+    return pyRepr(v);
+  }
+
+  const BUILTINS = {
+    len: x => {
+      if (typeof x === 'string' || Array.isArray(x)) return x.length;
+      throw new Error('len() espera texto o lista');
+    },
+    str: x => pyStr(x),
+    int: x => { const n = parseInt(x, 10); if (isNaN(n)) throw new Error('int() no pudo convertir ' + pyRepr(x)); return n; },
+    float: x => { const n = parseFloat(x); if (isNaN(n)) throw new Error('float() no pudo convertir ' + pyRepr(x)); return n; },
+    abs: x => Math.abs(x),
+    round: x => Math.round(x),
+    max: function () { const a = arguments.length === 1 && Array.isArray(arguments[0]) ? arguments[0] : Array.prototype.slice.call(arguments); return Math.max.apply(null, a); },
+    min: function () { const a = arguments.length === 1 && Array.isArray(arguments[0]) ? arguments[0] : Array.prototype.slice.call(arguments); return Math.min.apply(null, a); },
+    sum: a => a.reduce((s, x) => s + x, 0),
+    range: n => { const r = []; for (let i = 0; i < n; i++) r.push(i); return r; },
+    sorted: a => a.slice().sort((x, y) => x - y),
+    bool: x => !!x
+  };
+
+  function evalNode(n, sc) {
+    switch (n.t) {
+      case 'lit': return n.v;
+      case 'list': return n.items.map(x => evalNode(x, sc));
+      case 'var':
+        if (n.name === 'True') return true;
+        if (n.name === 'False') return false;
+        if (n.name === 'None') return null;
+        if (Object.prototype.hasOwnProperty.call(sc, n.name)) return sc[n.name];
+        throw new Error("'" + n.name + "' no está definido");
+      case 'un': return -evalNode(n.a, sc);
+      case 'idx': {
+        const o = evalNode(n.obj, sc);
+        let i = evalNode(n.idx, sc);
+        if (typeof o === 'string' || Array.isArray(o)) {
+          if (i < 0) i = o.length + i;
+          if (i < 0 || i >= o.length) throw new Error('Índice fuera de rango');
+          return o[i];
+        }
+        throw new Error('Ese valor no se puede indexar');
+      }
+      case 'bin': {
+        const a = evalNode(n.l, sc), b = evalNode(n.r, sc);
+        switch (n.op) {
+          case '+':
+            if (typeof a === 'string' || typeof b === 'string') {
+              if (typeof a !== 'string' || typeof b !== 'string')
+                throw new Error('No puedes sumar texto con número directamente');
+              return a + b;
+            }
+            if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+            return a + b;
+          case '-': return a - b;
+          case '*':
+            if (typeof a === 'string' && typeof b === 'number') return a.repeat(Math.max(0, Math.floor(b)));
+            if (typeof b === 'string' && typeof a === 'number') return b.repeat(Math.max(0, Math.floor(a)));
+            return a * b;
+          case '/': if (b === 0) throw new Error('División por cero'); return a / b;
+          case '//': if (b === 0) throw new Error('División por cero'); return Math.floor(a / b);
+          case '%': if (b === 0) throw new Error('División por cero'); return ((a % b) + b) % b;
+          case '**': return Math.pow(a, b);
+          case '==': return a === b;
+          case '!=': return a !== b;
+          case '<': return a < b;
+          case '>': return a > b;
+          case '<=': return a <= b;
+          case '>=': return a >= b;
+        }
+        throw new Error('Operador no soportado');
+      }
+      case 'call': {
+        const fn = BUILTINS[n.name];
+        if (!fn) throw new Error("La función '" + n.name + "' no existe en este simulador");
+        const args = n.args.map(x => evalNode(x, sc));
+        return fn.apply(null, args);
+      }
+    }
+    throw new Error('Nodo desconocido');
+  }
+
+  function run(code) {
+    const sc = {};
+    const out = [];
+    const lines = String(code).replace(/\t/g, '    ').split('\n');
+
+    for (let ln = 0; ln < lines.length; ln++) {
+      const raw = lines[ln];
+      const s = raw.trim();
+      if (!s || s.charAt(0) === '#') continue;
+
+      try {
+        if (/^print\b/.test(s)) {
+          if (!/^print\s*\(/.test(s)) throw new Error('Sintaxis: usa print(...)');
+          const open = s.indexOf('(');
+          const close = s.lastIndexOf(')');
+          if (close < open) throw new Error('Falta cerrar el paréntesis de print');
+          const inner = s.slice(open + 1, close).trim();
+          let args = [];
+          if (inner !== '') {
+            args = evalNode(parseTokens(tokenize('[' + inner + ']')), sc);
+          }
+          out.push(args.map(pyStr).join(' '));
+          continue;
+        }
+
+        const m = s.match(/^([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/);
+        if (m) {
+          sc[m[1]] = evalNode(parseTokens(tokenize(m[2])), sc);
+          continue;
+        }
+
+        // Expresión suelta: se valida pero no se imprime (como en Python real)
+        parseTokens(tokenize(s));
+      } catch (e) {
+        return { out: out, error: 'Línea ' + (ln + 1) + ': ' + e.message };
+      }
+    }
+    return { out: out, error: null };
+  }
+
+  return { run: run };
+})();
+
+/* =========================================================
+   13. Playground UI
+   ========================================================= */
+(function playground() {
+  const codeEl = $('#pg-code'), outEl = $('#pg-out'), guessEl = $('#pg-guess');
+  const statusEl = $('#pg-status');
+
+  const saved = store.get('pgcode', null);
+  if (saved) codeEl.value = saved;
+  codeEl.addEventListener('input', () => store.set('pgcode', codeEl.value));
+
+  $$('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      codeEl.value = btn.dataset.preset.replace(/\\n/g, '\n');
+      store.set('pgcode', codeEl.value);
+      outEl.textContent = '— Pulsa «Ejecutar» —';
+      statusEl.textContent = 'listo';
+    });
+  });
+
+  $('#pg-run').addEventListener('click', () => {
+    const res = Py.run(codeEl.value);
+
+    if (res.error) {
+      outEl.innerHTML = '<span class="err">⚠ ' + esc(res.error) + '</span>';
+      statusEl.textContent = 'error';
+      return;
+    }
+
+    const text = res.out.length ? res.out.join('\n') : '(sin salida)';
+    outEl.textContent = text;
+    statusEl.textContent = res.out.length + ' línea(s)';
+
+    // Comparación con la predicción
+    const guess = guessEl.value.trim();
+    if (guess) {
+      const norm = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+      if (norm(guess) === norm(text)) {
+        toast('🎯 ¡Predicción exacta! +15 XP');
+        addXP(15, 'predicción correcta');
+        guessEl.value = '';
+      } else {
+        toast('Casi. Compara tu predicción con la salida real.');
+      }
+    }
+  });
+})();
+
+/* =========================================================
+   14. Notas de autoexplicación
+   ========================================================= */
+$$('[data-save]').forEach(ta => {
+  const k = 'note-' + ta.dataset.save;
+  const v = store.get(k, '');
+  if (v) ta.value = v;
+  const badge = ta.parentElement.querySelector('.saved');
+  if (v && v.trim().length > 15 && badge) badge.textContent = ' · ✓ guardado';
+
+  ta.addEventListener('input', () => {
+    store.set(k, ta.value);
+    if (ta.value.trim().length > 15 && !state.done['note-' + ta.dataset.save]) {
+      state.done['note-' + ta.dataset.save] = 1;
+      save();
+      addXP(15, 'explicación escrita');
+      if (badge) badge.textContent = ' · ✓ guardado';
+    }
+  });
+});
+
+/* =========================================================
+   15. Reto final con calibración de seguridad
+   ========================================================= */
+(function retoFinal() {
+  const preguntas = [
+    {
+      q: '¿Qué muestra <code>print(7 // 2)</code>?',
+      o: ['3.5', '3', '4', 'Error'],
+      a: 1,
+      e: 'La división entera // descarta los decimales: 7 // 2 es 3.'
+    },
+    {
+      q: '¿Qué tipo de dato es <code>"42"</code>?',
+      o: ['int', 'float', 'str', 'bool'],
+      a: 2,
+      e: 'Las comillas lo convierten en texto, aunque contenga dígitos.'
+    },
+    {
+      q: '¿Qué imprime?<br><code>x = 3<br>if x &gt; 5:<br>&nbsp;&nbsp;&nbsp;&nbsp;print("A")<br>else:<br>&nbsp;&nbsp;&nbsp;&nbsp;print("B")</code>',
+      o: ['A', 'B', 'A y B', 'Nada'],
+      a: 1,
+      e: '3 no es mayor que 5, así que se ejecuta el bloque else.'
+    },
+    {
+      q: '¿Cuántas veces se ejecuta el cuerpo de <code>for i in range(3):</code>?',
+      o: ['2', '3', '4', 'Infinitas'],
+      a: 1,
+      e: 'range(3) genera 0, 1 y 2: tres valores, tres vueltas.'
+    },
+    {
+      q: '¿Qué devuelve <code>len("Python")</code>?',
+      o: ['5', '6', '7', 'Error'],
+      a: 1,
+      e: '"Python" tiene 6 caracteres: P-y-t-h-o-n.'
+    },
+    {
+      q: '¿Qué hace <code>return</code> en una función?',
+      o: ['Imprime el valor', 'Termina la función y entrega un valor', 'Crea una variable', 'Repite el código'],
+      a: 1,
+      e: 'return entrega el resultado a quien llamó a la función y termina su ejecución.'
+    }
+  ];
+
+  const confLabels = [
+    { v: 3, t: '😎 Seguro/a' },
+    { v: 2, t: '🤔 Dudo' },
+    { v: 1, t: '🌫️ No lo sé' }
+  ];
+
+  const body = $('#reto-body');
+  const countEl = $('#reto-count');
+  const fillEl = $('#reto-fill');
+
+  let idx = 0;
+  let conf = null;
+  const respuestas = [];
+
+  function render() {
+    if (idx >= preguntas.length) return renderResumen();
+
+    const p = preguntas[idx];
+    conf = null;
+    countEl.textContent = 'Pregunta ' + (idx + 1) + ' de ' + preguntas.length;
+    fillEl.style.width = (idx / preguntas.length * 100) + '%';
+
+    body.innerHTML =
+      '<p class="reto-q">' + p.q + '</p>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Antes de responder: ¿cuánta seguridad tienes?</div>' +
+      '<div class="conf">' +
+        confLabels.map(c => '<button data-conf="' + c.v + '">' + c.t + '</button>').join('') +
+      '</div>' +
+      '<div class="opts-reto"></div>' +
+      '<div class="fb" id="reto-fb"></div>';
+
+    const optsWrap = $('.opts-reto', body);
+    p.o.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = txt;
+      b.disabled = true;
+      b.addEventListener('click', () => responder(i, p, optsWrap, b));
+      optsWrap.appendChild(b);
+    });
+
+    $$('[data-conf]', body).forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-conf]', body).forEach(x => x.classList.remove('sel'));
+        btn.classList.add('sel');
+        conf = +btn.dataset.conf;
+        $$('.opt', optsWrap).forEach(o => o.disabled = false);
+      });
+    });
+  }
+
+  function responder(i, p, wrap, btn) {
+    if (wrap.dataset.locked) return;
+    wrap.dataset.locked = '1';
+
+    const ok = i === p.a;
+    $$('.opt', wrap).forEach((b, j) => {
+      b.disabled = true;
+      if (j === p.a) b.classList.add('ok');
+      else if (j === i) b.classList.add('no');
+    });
+
+    const fb = $('#reto-fb', body);
+    fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '💡 ') + p.e;
+
+    respuestas.push({ ok: ok, conf: conf || 2 });
+
+    if (ok) addXP(12, 'reto superado');
+
+    const next = document.createElement('button');
+    next.className = 'btn btn-primary';
+    next.style.marginTop = '16px';
+    next.textContent = (idx === preguntas.length - 1) ? 'Ver resultados →' : 'Siguiente →';
+    next.onclick = () => { idx++; render(); };
+    fb.appendChild(next);
+  }
+
+  function renderResumen() {
+    fillEl.style.width = '100%';
+    countEl.textContent = 'Completado';
+
+    const aciertos = respuestas.filter(r => r.ok).length;
+    const total = respuestas.length;
+    const pct = Math.round(aciertos / total * 100);
+
+    const sobreconf = respuestas.filter(r => r.conf === 3 && !r.ok).length;
+    const infraconf = respuestas.filter(r => r.conf === 1 && r.ok).length;
+
+    let calib;
+    if (sobreconf >= 2) calib = 'Marcaste «seguro» en varias que fallaste. Tu confianza va por delante de tu dominio: conviene repasar esos temas antes de darlos por sabidos.';
+    else if (infraconf >= 2) calib = 'Sabías más de lo que creías: varias respuestas correctas las marcaste con dudas. Confía en tu criterio, pero sigue comprobando.';
+    else calib = 'Tu percepción de lo que sabes está bien ajustada a lo que realmente dominas. Eso es tan importante como acertar.';
+
+    let nivel;
+    if (pct >= 85) nivel = 'Dominio sólido. Pasa al laboratorio y escribe tus propios ejemplos.';
+    else if (pct >= 60) nivel = 'Buena base. Vuelve a los módulos de los fallos y repite este reto en unos días.';
+    else nivel = 'Estás construyendo los cimientos. No pasa nada: repasa los módulos 1 a 5 y vuelve.';
+
+    body.innerHTML =
+      '<div class="resultado">' +
+        '<div class="big">' + pct + '%</div>' +
+        '<p class="muted" style="margin-top:6px">' + aciertos + ' de ' + total + ' correctas</p>' +
+      '</div>' +
+      '<div class="demo-out" style="margin-top:20px;white-space:normal">' + calib + '</div>' +
+      '<p class="muted" style="margin-top:18px">' + nivel + '</p>' +
+      '<div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary" id="reto-again">↺ Repetir el reto</button>' +
+        '<a class="btn" href="#m1">Repasar desde el principio</a>' +
+      '</div>';
+
+    $('#reto-again').onclick = () => {
+      idx = 0;
+      respuestas.length = 0;
+      render();
+    };
+  }
+
+  render();
+})();
+
+/* =========================================================
+   16. Refuerzo final al llegar al pie
+   ========================================================= */
+window.addEventListener('scroll', function once() {
+  if (window.scrollY + window.innerHeight > document.body.scrollHeight - 60) {
+    if (!state.done['final-visit']) {
+      state.done['final-visit'] = 1;
+      save();
+      addXP(5, 'ruta completada');
+    }
+    window.removeEventListener('scroll', once);
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
