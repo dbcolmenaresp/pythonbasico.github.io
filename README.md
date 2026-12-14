@@ -2,6 +2,8 @@
 
 https://dbcolmenaresp.github.io/pythonbasico.github.io/pythonbasico.html
 
+https://dbcolmenaresp.github.io/pythonbasico.github.io/pythonbasico2.html
+
 This is an interactive HTML page that teaches Python fundamentals through hands-on demos, confidence-based quizzes, and a live simulator, all wrapped in a sleek neon interface.
 
 Aprendizaje interactivo y gamificado
