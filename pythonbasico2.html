@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PYTHON//NEON v2.0 // Guía Ciberpunk</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://skulpt.org/static/skulpt.min.js"></script>
+<script src="https://skulpt.org/static/skulpt-stdlib.js"></script>
+<style>
+  :root {
+    --bg-0: #050014;
+    --bg-1: #0a0020;
+    --bg-2: #140033;
+    --cyan: #00f0ff;
+    --magenta: #ff00aa;
+    --yellow: #f8ff00;
+    --green: #00ff88;
+    --red: #ff2a6d;
+    --purple: #a855ff;
+    --text: #e0e0ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Share Tech Mono', monospace;
+    background: var(--bg-0);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.15) 0px,
+      rgba(0, 0, 0, 0.15) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 999;
+    mix-blend-mode: overlay;
+  }
+
+  header {
+    position: relative;
+    padding: 60px 20px 40px;
+    text-align: center;
+    border-bottom: 2px solid var(--cyan);
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.4);
+    background: radial-gradient(ellipse at top, var(--bg-2), var(--bg-0));
+    z-index: 2;
+  }
+
+  .header-tag {
+    display: inline-block;
+    color: var(--magenta);
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px var(--magenta);
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--yellow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glitch 4s infinite;
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { transform: translate(0); text-shadow: 0 0 20px rgba(0, 240, 255, 0.5); }
+    92% { transform: translate(-2px, 1px); text-shadow: 2px 0 var(--magenta), -2px 0 var(--cyan); }
+    94% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--magenta), 2px 0 var(--cyan); }
+    96% { transform: translate(0); }
+  }
+
+  .subtitle {
+    color: var(--green);
+    margin-top: 15px;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+  .subtitle::before { content: '> '; color: var(--yellow); }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5, 0, 20, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--magenta);
+    padding: 15px;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cyan) var(--bg-1);
+  }
+
+  nav::-webkit-scrollbar { height: 6px; }
+  nav::-webkit-scrollbar-track { background: var(--bg-1); }
+  nav::-webkit-scrollbar-thumb { background: var(--cyan); }
+
+  .nav-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 10px 16px;
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    cursor: pointer;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .nav-btn:hover {
+    background: var(--cyan);
+    color: var(--bg-0);
+    box-shadow: 0 0 20px var(--cyan);
+  }
+
+  .nav-btn.active {
+    background: var(--magenta);
+    border-color: var(--magenta);
+    color: var(--bg-0);
+    box-shadow: 0 0 20px var(--magenta);
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .module {
+    display: none;
+    animation: fadeIn 0.6s ease-out;
+  }
+
+  .module.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .module-header {
+    border-left: 4px solid var(--cyan);
+    padding: 10px 20px;
+    margin-bottom: 25px;
+    background: linear-gradient(90deg, rgba(0, 240, 255, 0.1), transparent);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+  }
+
+  .module-number {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--yellow);
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px var(--yellow);
+  }
+
+  .module h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    color: var(--cyan);
+    text-shadow: 0 0 15px var(--cyan);
+    margin-top: 5px;
+  }
+
+  .concept {
+    background: rgba(10, 0, 32, 0.6);
+    border: 1px solid var(--purple);
+    padding: 20px;
+    margin-bottom: 25px;
+    position: relative;
+    line-height: 1.7;
+  }
+
+  .concept::before {
+    content: '// CONCEPTO';
+    position: absolute;
+    top: -10px;
+    left: 15px;
+    background: var(--bg-0);
+    padding: 0 10px;
+    color: var(--purple);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+  }
+
+  .concept strong { color: var(--yellow); }
+  .concept code {
+    background: var(--bg-1);
+    color: var(--green);
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+
+  .terminal {
+    background: #000;
+    border: 2px solid var(--cyan);
+    border-radius: 4px;
+    margin: 20px 0;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(0, 240, 255, 0.05);
+    overflow: hidden;
+  }
+
+  .terminal-header {
+    background: linear-gradient(90deg, var(--bg-2), var(--bg-1));
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--cyan);
+  }
+
+  .terminal-dots { display: flex; gap: 6px; }
+  .terminal-dots span { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot-r { background: var(--red); box-shadow: 0 0 5px var(--red); }
+  .dot-y { background: var(--yellow); box-shadow: 0 0 5px var(--yellow); }
+  .dot-g { background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+  .terminal-title {
+    color: var(--cyan);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+  }
+
+  .terminal-actions { display: flex; gap: 8px; }
+
+  .run-btn, .copy-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    padding: 5px 12px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 1px;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    transition: all 0.2s;
+  }
+
+  .run-btn {
+    background: var(--green);
+    color: var(--bg-0);
+  }
+  .run-btn:hover { background: var(--yellow); box-shadow: 0 0 15px var(--green); }
+  .run-btn:disabled { opacity: 0.5; cursor: wait; }
+
+  .copy-btn {
+    background: var(--purple);
+    color: white;
+  }
+  .copy-btn:hover { background: var(--magenta); box-shadow: 0 0 15px var(--magenta); }
+
+  .code-editor {
+    font-family: 'Share Tech Mono', monospace;
+    width: 100%;
+    min-height: 180px;
+    background: #000;
+    color: var(--green);
+    border: none;
+    padding: 15px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    tab-size: 4;
+  }
+
+  .output {
+    background: #000;
+    border-top: 1px dashed var(--cyan);
+    padding: 15px;
+    min-height: 60px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .output::before {
+    content: '> OUTPUT';
+    color: var(--magenta);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .output .err { color: var(--red); }
+  .output .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--green);
+    animation: blink 1s infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .tip {
+    background: rgba(248, 255, 0, 0.05);
+    border-left: 3px solid var(--yellow);
+    padding: 15px 20px;
+    margin: 20px 0;
+  }
+  .tip::before {
+    content: '💡 TIP DEL PROFESOR';
+    color: var(--yellow);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .challenge {
+    background: linear-gradient(135deg, rgba(255, 0, 170, 0.1), rgba(168, 85, 255, 0.05));
+    border: 2px solid var(--magenta);
+    padding: 20px;
+    margin-top: 25px;
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  }
+
+  .challenge-title {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--magenta);
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px var(--magenta);
+  }
+  .challenge-title::before { content: '🎯 '; }
+
+  footer {
+    margin-top: 60px;
+    padding: 40px 20px;
+    text-align: center;
+    border-top: 2px solid var(--magenta);
+    background: radial-gradient(ellipse at bottom, var(--bg-2), var(--bg-0));
+    position: relative;
+    z-index: 2;
+  }
+
+  footer h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--yellow);
+    margin-bottom: 20px;
+    letter-spacing: 3px;
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: left;
+  }
+
+  .tip-card {
+    background: rgba(10, 0, 32, 0.6);
+    border: 1px solid var(--cyan);
+    padding: 15px;
+    transition: all 0.3s;
+  }
+  .tip-card:hover {
+    border-color: var(--magenta);
+    box-shadow: 0 0 20px var(--magenta);
+    transform: translateY(-3px);
+  }
+  .tip-card .num {
+    color: var(--yellow);
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+  }
+  .tip-card .txt { color: var(--text); font-size: 0.9rem; line-height: 1.5; margin-top: 5px; }
+
+  .signature {
+    margin-top: 30px;
+    color: var(--cyan);
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .nav-btn { font-size: 0.65rem; padding: 8px 10px; }
+    .code-editor { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">[ SYSTEM BOOT :: v3.7.2026 ]</div>
+  <h1>PYTHON//NEON</h1>
+  <p class="subtitle">Guía interactiva de fundamentos en modo ciberpunk</p>
+</header>
+
+<nav id="nav">
+  <button class="nav-btn active" data-target="m1">01 · PRINT</button>
+  <button class="nav-btn" data-target="m2">02 · VARIABLES</button>
+  <button class="nav-btn" data-target="m3">03 · F-STRINGS</button>
+  <button class="nav-btn" data-target="m4">04 · IF/ELSE</button>
+  <button class="nav-btn" data-target="m5">05 · LOOPS</button>
+  <button class="nav-btn" data-target="m6">06 · DATOS</button>
+  <button class="nav-btn" data-target="m7">07 · FUNCIONES</button>
+  <button class="nav-btn" data-target="m8">08 · ARCHIVOS</button>
+  <button class="nav-btn" data-target="m9">09 · POO</button>
+</nav>
+
+<main>
+
+  <!-- MÓDULO 1 -->
+  <section class="module active" id="m1">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 01</div>
+      <h2>Tu primer diálogo con la máquina</h2>
+    </div>
+    <div class="concept">
+      La computadora necesita que le digamos <strong>exactamente qué mostrar</strong>. En Python usamos la función <code>print()</code>.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">hola_mundo.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code1')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code1','out1')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code1">print("¡Hola, mundo!")
+print("Bienvenido al futuro de la programación.")</textarea>
+      <div class="output" id="out1"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 01</div>
+      <p>Modifica el código para que imprima tu nombre y tu película favorita en dos líneas distintas.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 2 -->
+  <section class="module" id="m2">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 02</div>
+      <h2>Variables y tipos de datos</h2>
+    </div>
+    <div class="concept">
+      Las variables son <strong>cajas</strong> donde guardamos información. Python detecta el tipo automáticamente:
+      <br>• <code>str</code> → texto: <code>"Hola"</code>
+      <br>• <code>int</code> → entero: <code>25</code>
+      <br>• <code>float</code> → decimal: <code>18.5</code>
+      <br>• <code>bool</code> → verdadero/falso: <code>True</code>
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">variables.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code2')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code2','out2')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code2">nombre = "Ana"
+edad = 20
+altura = 1.65
+es_estudiante = True
+
+print("Nombre:", nombre)
+print("Edad:", edad)
+print("Tipo de dato de edad:", type(edad))</textarea>
+      <div class="output" id="out2"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 02</div>
+      <p>Crea 3 variables: tu apodo, tu ciudad y tu año de nacimiento. Imprímelas una debajo de otra.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 3 -->
+  <section class="module" id="m3">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 03</div>
+      <h2>Operaciones y F-Strings</h2>
+    </div>
+    <div class="concept">
+      Python es una excelente calculadora. Los <strong>F-Strings</strong> (con <code>f"..."</code>) permiten insertar variables dentro del texto usando llaves <code>{}</code>.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">fstrings.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code3')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code3','out3')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code3">a = 10
+b = 3
+print(f"Suma: {a + b}")
+print(f"División entera: {a // b}")
+print(f"Residuo (módulo): {a % b}")
+
+producto = "Café"
+precio = 2.50
+radio = 5
+area = 3.1416 * radio ** 2
+
+print(f"El {producto} cuesta ${precio}")
+print(f"Área del círculo: {area:.2f}")</textarea>
+      <div class="output" id="out3"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 03</div>
+      <p>Calcula el área de un rectángulo de base 7 y altura 4. Imprime el resultado con un F-String.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 4 -->
+  <section class="module" id="m4">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 04</div>
+      <h2>Tomando decisiones: if / elif / else</h2>
+    </div>
+    <div class="concept">
+      Los programas toman caminos distintos según las circunstancias. En Python los bloques se definen por <strong>indentación</strong> (4 espacios).
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">decisiones.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code4')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code4','out4')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code4">nota = 85
+
+if nota >= 90:
+    print("Excelente, tienes una A")
+elif nota >= 70:
+    print("Aprobado, tienes una C")
+else:
+    print("Reprobado. Necesitas estudiar más.")
+
+edad = 20
+if edad >= 18:
+    print("Eres mayor de edad")
+else:
+    print("Eres menor de edad")</textarea>
+      <div class="output" id="out4"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 04</div>
+      <p>Crea una variable <code>temperatura = 28</code>. Si es > 30 imprime "Hace calor", si está entre 20 y 30 imprime "Clima agradable", si no, "Hace frío".</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 5 -->
+  <section class="module" id="m5">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 05</div>
+      <h2>Bucles: for y while</h2>
+    </div>
+    <div class="concept">
+      Las computadoras son perfectas para tareas repetitivas.
+      <br>• <code>for</code> → cuando sabes cuántas veces repetir.
+      <br>• <code>while</code> → mientras se cumpla una condición.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">loops.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code5')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code5','out5')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code5">print("--- Conteo ---")
+for i in range(1, 6):
+    print(f"Número: {i}")
+
+print("\n--- Tabla del 7 ---")
+for i in range(1, 11):
+    print(f"7 x {i} = {7*i}")
+
+print("\n--- Despegue ---")
+contador = 5
+while contador > 0:
+    print(f"T-{contador}")
+    contador -= 1
+print("¡DESPEGUE!")</textarea>
+      <div class="output" id="out5"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 05</div>
+      <p>Usa un <code>for</code> para imprimir los números pares del 2 al 20. Pista: <code>range(2, 21, 2)</code>.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 6 -->
+  <section class="module" id="m6">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 06</div>
+      <h2>Estructuras de datos</h2>
+    </div>
+    <div class="concept">
+      Para guardar muchos datos usamos estructuras:
+      <br>• <strong>Listas</strong> <code>[]</code> → colecciones ordenadas.
+      <br>• <strong>Diccionarios</strong> <code>{}</code> → pares clave:valor.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">estructuras.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code6')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code6','out6')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code6">frutas = ["Manzana", "Banana", "Cereza"]
+frutas.append("Uva")
+print(f"Lista completa: {frutas}")
+
+print("\n--- Recorriendo lista ---")
+for f in frutas:
+    print(f"Me gusta la {f}")
+
+hacker = {
+    "alias": "N30N",
+    "nivel": 99,
+    "habilidad": "Python"
+}
+print(f"\n{hacker['alias']} domina {hacker['habilidad']} nivel {hacker['nivel']}")</textarea>
+      <div class="output" id="out6"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 06</div>
+      <p>Crea una lista con 4 colores. Recórrela con un <code>for</code> e imprime cada uno en mayúsculas usando <code>.upper()</code>.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 7 -->
+  <section class="module" id="m7">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 07</div>
+      <h2>Funciones: código reutilizable</h2>
+    </div>
+    <div class="concept">
+      Si escribes el mismo código varias veces, conviértelo en una <strong>función</strong> usando <code>def</code>. Es como crear tu propio comando personalizado.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">funciones.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code7')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code7','out7')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code7">def saludar(nombre):
+    return f"¡Hola, {nombre}! Bienvenido a Python//NEON."
+
+print(saludar("Carlos"))
+print(saludar("María"))
+
+def area_rectangulo(base, altura):
+    return base * altura
+
+print(f"\nÁrea del rectángulo: {area_rectangulo(5, 10)}")
+
+def clasificar_edad(edad):
+    if edad < 13: return "Niño"
+    elif edad < 18: return "Adolescente"
+    else: return "Adulto"
+
+print(f"Ana es: {clasificar_edad(16)}")</textarea>
+      <div class="output" id="out7"><span class="cursor"></span></div>
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 07</div>
+      <p>Crea una función <code>saludo_por_hora(nombre, hora)</code> que devuelva "Buenos días" (<12), "Buenas tardes" (<19) o "Buenas noches".</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 8 (NUEVO) -->
+  <section class="module" id="m8">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 08</div>
+      <h2>Manejo de Archivos</h2>
+    </div>
+    <div class="concept">
+      Para guardar datos de forma permanente, Python usa la función <code>open()</code>. La mejor práctica es usar el bloque <code>with</code>, que cierra el archivo automáticamente al terminar, evitando fugas de memoria.
+      <br>• <code>"w"</code> → escribir (sobreescribe).
+      <br>• <code>"a"</code> → añadir al final.
+      <br>• <code>"r"</code> → leer.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">archivos.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code8')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code8','out8')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code8"># NOTA: En el navegador esto usa un sistema de archivos virtual.
+# En tu computadora real, esto crea un archivo .txt en tu carpeta.
+
+# 1. Escribir en un archivo
+with open("datos_neon.txt", "w") as archivo:
+    archivo.write("Línea 1: Protocolo iniciado.\n")
+    archivo.write("Línea 2: Acceso concedido.\n")
+
+print("✅ Archivo 'datos_neon.txt' creado exitosamente.")
+
+# 2. Leer el archivo
+with open("datos_neon.txt", "r") as archivo:
+    contenido = archivo.read()
+    
+print("\n--- CONTENIDO DEL ARCHIVO ---")
+print(contenido)</textarea>
+      <div class="output" id="out8"><span class="cursor"></span></div>
+    </div>
+    <div class="tip">
+      Siempre usa <code>with open(...)</code> en lugar de <code>archivo = open(...)</code>. Es más seguro y limpio.
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 08</div>
+      <p>Modifica el código para que añada una tercera línea al archivo que diga "Línea 3: Sistema comprometido" usando el modo <code>"a"</code> (append), y luego lee el archivo de nuevo.</p>
+    </div>
+  </section>
+
+  <!-- MÓDULO 9 (NUEVO) -->
+  <section class="module" id="m9">
+    <div class="module-header">
+      <div class="module-number">// MÓDULO 09</div>
+      <h2>Introducción a la POO (Clases y Objetos)</h2>
+    </div>
+    <div class="concept">
+      La <strong>Programación Orientada a Objetos (POO)</strong> organiza el código en "plantillas" (Clases) que crean "instancias" (Objetos). 
+      <br>• <code>__init__</code> → El constructor (configura el objeto al nacer).
+      <br>• <code>self</code> → Referencia al propio objeto.
+    </div>
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="terminal-title">poo.py</div>
+        <div class="terminal-actions">
+          <button class="copy-btn" onclick="copyCode('code9')">📋 COPIAR</button>
+          <button class="run-btn" onclick="runCode('code9','out9')">▶ EJECUTAR</button>
+        </div>
+      </div>
+      <textarea class="code-editor" id="code9">class Hacker:
+    # Constructor
+    def __init__(self, alias, nivel):
+        self.alias = alias
+        self.nivel = nivel
+        self.habilidades = []
+    
+    # Método (acción del objeto)
+    def aprender(self, habilidad):
+        self.habilidades.append(habilidad)
+        print(f"[{self.alias}] ha aprendido: {habilidad}")
+        
+    def mostrar_perfil(self):
+        print(f"\n=== PERFIL DE {self.alias} ===")
+        print(f"Nivel: {self.nivel}")
+        print(f"Habilidades: {', '.join(self.habilidades)}")
+
+# Crear objetos (instancias)
+neo = Hacker("N30N", 1)
+trinity = Hacker("TR1N", 5)
+
+neo.aprender("Python")
+neo.aprender("Ciberseguridad")
+neo.nivel = 5  # Subir de nivel
+
+neo.mostrar_perfil()
+trinity.mostrar_perfil()</textarea>
+      <div class="output" id="out9"><span class="cursor"></span></div>
+    </div>
+    <div class="tip">
+      Piensa en la <strong>Clase</strong> como el plano de un edificio, y en el <strong>Objeto</strong> como el edificio real construido a partir de ese plano.
+    </div>
+    <div class="challenge">
+      <div class="challenge-title">Reto 09</div>
+      <p>Crea una clase <code>Robot</code> con un método <code>saludar()</code> que imprima "Beep boop, soy [nombre del robot]". Crea dos robots con nombres distintos y haz que saluden.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <h3>// PROTOCOLOS DE APRENDIZAJE</h3>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="num">01</div>
+      <div class="txt">Escribe el código tú mismo. La memoria muscular en los dedos es real.</div>
+    </div>
+    <div class="tip-card">
+      <div class="num">02</div>
+      <div class="txt">Lee los errores en rojo. Son tu mejor maestra, no tu enemiga.</div>
+    </div>
+    <div class="tip-card">
+      <div class="num">03</div>
+      <div class="txt">Lee el código en voz alta como si fuera inglés. "If edad &gt; 18..."</div>
+    </div>
+    <div class="tip-card">
+      <div class="num">04</div>
+      <div class="txt">Escribe pseudocódigo en español antes de programar.</div>
+    </div>
+    <div class="tip-card">
+      <div class="num">05</div>
+      <div class="txt">30 minutos diarios valen más que 5 horas un solo día.</div>
+    </div>
+  </div>
+  <div class="signature">[ END OF TRANSMISSION :: KEEP CODING, NETRUNNER ]</div>
+</footer>
+
+<script>
+  // Navegación entre módulos
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const modules = document.querySelectorAll('.module');
+
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navBtns.forEach(b => b.classList.remove('active'));
+      modules.forEach(m => m.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Copiar código al portapapeles
+  function copyCode(codeId) {
+    const code = document.getElementById(codeId);
+    code.select();
+    document.execCommand('copy');
+    
+    // Feedback visual temporal
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '✅ COPIADO';
+    btn.style.background = 'var(--green)';
+    btn.style.color = 'var(--bg-0)';
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = 'var(--purple)';
+      btn.style.color = 'white';
+    }, 1500);
+  }
+
+  // Ejecutar Python con Skulpt
+  function runCode(codeId, outId) {
+    const code = document.getElementById(codeId).value;
+    const out = document.getElementById(outId);
+    out.innerHTML = '';
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = '⏳ COMPILANDO...';
+
+    function outf(text) {
+      const span = document.createElement('span');
+      span.textContent = text;
+      out.appendChild(span);
+    }
+
+    function builtinRead(x) {
+      if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+      }
+      return Sk.builtinFiles["files"][x];
+    }
+
+    Sk.configure({
+      output: outf,
+      read: builtinRead,
+      __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+      return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function() {
+      btn.disabled = false;
+      btn.textContent = '▶ EJECUTAR';
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      out.appendChild(cursor);
+    }, function(err) {
+      const errSpan = document.createElement('span');
+      errSpan.className = 'err';
+      errSpan.textContent = '⚠ ERROR: ' + err.toString();
+      out.appendChild(errSpan);
+      btn.disabled = false;
+      btn.textContent = '▶ EJECUTAR';
+    });
+  }
+
+  // Permitir TAB en los textareas
+  document.querySelectorAll('.code-editor').forEach(ta => {
+    ta.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 4;
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
